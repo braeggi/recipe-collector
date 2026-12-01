@@ -1,0 +1,74 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import { layoutUser } from '@/lib/auth/layout-user';
+
+const contactEmail = 'de.braeggi@hotmail.com';
+
+const services = [
+  { name: 'Supabase', place: 'Rechenzentrum in Frankfurt (EU)', purpose: 'Datenbank und Anmeldung. Hier liegen dein Konto, deine Rezepte und deine Freundschaften.' },
+  { name: 'Vercel', place: 'USA', purpose: 'Hosting der App. Vercel verarbeitet technische Zugriffsdaten wie IP-Adresse und Browser.' },
+  { name: 'OpenAI', place: 'USA', purpose: 'Wertet beim Import den Inhalt der Rezeptseite oder die Videobeschreibung aus. Deine Kontodaten gehen nicht an OpenAI.' },
+  { name: 'Google', place: 'USA', purpose: 'Anmeldung, wenn du «Mit Google anmelden» wählst. Beim Import von YouTube-Videos lädt die App die Videobeschreibung über Google.' },
+  { name: 'Bring!', place: 'Schweiz', purpose: 'Wenn du «Zu Bring! hinzufügen» wählst, lädt Bring! Titel, Zutaten und Bild des Rezepts über einen Link, der 24 Stunden gilt.' },
+];
+---
+<AppLayout title="Datenschutz" user={layoutUser(Astro.locals.user ?? null)} description="Welche Daten die App speichert und wofür.">
+  <article class="mx-auto flex max-w-2xl flex-col gap-10 py-4 md:py-10">
+    <header class="flex flex-col gap-2">
+      <h1 class="text-3xl font-extrabold md:text-4xl">Datenschutz</h1>
+      <p class="text-text-muted">Stand: 1. Dezember 2026</p>
+    </header>
+
+    <section aria-labelledby="owner" class="flex flex-col gap-3">
+      <h2 id="owner" class="text-xl font-bold">Verantwortlich</h2>
+      <p>Luca, privat betriebene App für Freunde und Familie.</p>
+      <p>Kontakt: <a href={`mailto:${contactEmail}`} class="font-semibold text-accent underline">{contactEmail}</a></p>
+    </section>
+
+    <section aria-labelledby="data" class="flex flex-col gap-3">
+      <h2 id="data" class="text-xl font-bold">Welche Daten die App speichert</h2>
+      <ul class="flex list-disc flex-col gap-2 pl-5">
+        <li><strong>Konto:</strong> E-Mail-Adresse, Name und Profilbild. Bei der Anmeldung mit Google stammen Name und Bild von Google.</li>
+        <li><strong>Rezepte:</strong> alles, was du importierst, mit Link zur Quelle und der gewählten Sichtbarkeit.</li>
+        <li><strong>Freundschaften:</strong> wen du eingeladen hast und wer deine Einladung angenommen hat.</li>
+        <li><strong>Importe:</strong> der Zeitpunkt jedes Imports. Die App braucht ihn für das Tageslimit.</li>
+        <li><strong>Bring!-Links:</strong> ein zufälliger Link pro Export, gültig für 24 Stunden.</li>
+      </ul>
+      <p>Die App nutzt die Daten nur, um ihre Funktionen bereitzustellen. Es gibt keine Werbung, kein Tracking und keine Analyse-Tools.</p>
+    </section>
+
+    <section aria-labelledby="visibility" class="flex flex-col gap-3">
+      <h2 id="visibility" class="text-xl font-bold">Wer deine Rezepte sieht</h2>
+      <p>Neue Rezepte sind <strong>privat</strong>. Nur du siehst sie. Mit <strong>Freunde</strong> sehen deine bestätigten Freunde das Rezept. Mit <strong>Öffentlich</strong> sieht es jede Person, die den Link kennt. Freunde sehen ausserdem deinen Namen und dein Profilbild.</p>
+    </section>
+
+    <section aria-labelledby="cookies" class="flex flex-col gap-3">
+      <h2 id="cookies" class="text-xl font-bold">Cookies</h2>
+      <p>Die App setzt nur Cookies, die für die Anmeldung nötig sind. Sie halten dich angemeldet und enthalten keine Werbe- oder Tracking-Kennungen.</p>
+    </section>
+
+    <section aria-labelledby="services" class="flex flex-col gap-3">
+      <h2 id="services" class="text-xl font-bold">Dienste, die die App nutzt</h2>
+      <dl class="flex flex-col divide-y divide-border border-y border-border">
+        {services.map((service) => (
+          <div class="flex flex-col gap-1 py-4">
+            <dt class="font-bold">{service.name} <span class="font-normal text-text-muted">· {service.place}</span></dt>
+            <dd>{service.purpose}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>Rezeptbilder lädt dein Browser direkt von der Seite, von der das Rezept stammt. Diese Seite sieht dabei deine IP-Adresse.</p>
+    </section>
+
+    <section aria-labelledby="retention" class="flex flex-col gap-3">
+      <h2 id="retention" class="text-xl font-bold">Wie lange die Daten bleiben</h2>
+      <p>Rezepte bleiben gespeichert, bis du sie löschst. Dein Konto mit allen Rezepten, Freundschaften und Importen bleibt, bis du die Löschung verlangst.</p>
+    </section>
+
+    <section aria-labelledby="rights" class="flex flex-col gap-3">
+      <h2 id="rights" class="text-xl font-bold">Deine Rechte</h2>
+      <p>Du kannst jederzeit Auskunft über deine Daten verlangen, sie berichtigen oder dein Konto vollständig löschen lassen. Schreib dazu eine E-Mail an <a href={`mailto:${contactEmail}`} class="font-semibold text-accent underline">{contactEmail}</a>.</p>
+      <p>Es gilt das Schweizer Datenschutzgesetz (DSG). Für Personen in der EU gilt zusätzlich die DSGVO. Die Daten werden verarbeitet, weil du die App nutzt (Art. 6 Abs. 1 lit. b DSGVO).</p>
+    </section>
+  </article>
+</AppLayout>

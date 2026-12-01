@@ -35,5 +35,7 @@ const emailError = params.get('error') === 'email' ? 'Bitte gib eine gültige E-
       <Field label="E-Mail" name="email" type="email" inputmode="email" autocomplete="email" required error={emailError} hint="Wir senden dir einen Link zum Anmelden." />
       <Button type="submit" full>Link senden</Button>
     </form>
+
+    <p class="text-sm text-text-muted">Welche Daten die App speichert, steht im <a href="/datenschutz" class="underline">Datenschutz</a>.</p>
   </div>
 </AppLayout>
