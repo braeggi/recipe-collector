@@ -1,0 +1,12 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { layoutUser } from '@/lib/auth/layout-user';
+---
+<AppLayout title="Seite nicht gefunden" user={layoutUser(Astro.locals.user ?? null)}>
+  <div class="flex max-w-xl flex-col items-start gap-4 py-10">
+    <h1 class="text-3xl font-extrabold">Seite nicht gefunden</h1>
+    <p class="text-text-muted">Diese Seite gibt es nicht, oder du hast keinen Zugriff darauf.</p>
+    <Button href="/recipes">Zu den Rezepten</Button>
+  </div>
+</AppLayout>

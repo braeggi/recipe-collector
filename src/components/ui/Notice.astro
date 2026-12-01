@@ -1,0 +1,16 @@
+---
+import type { NoticeTone } from '@/lib/notices';
+
+interface Props {
+  tone: NoticeTone;
+  text: string;
+}
+
+const { tone, text } = Astro.props;
+const tones = {
+  info: 'bg-info-soft text-info',
+  success: 'bg-success-soft text-success',
+  error: 'bg-danger-soft text-danger',
+};
+---
+<p role={tone === 'error' ? 'alert' : 'status'} class:list={['rounded-control px-4 py-3 font-medium', tones[tone]]}>{text}</p>

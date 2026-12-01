@@ -1,0 +1,14 @@
+---
+interface Props {
+  name: string;
+  url: string | null;
+}
+
+const { name, url } = Astro.props;
+const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '?';
+---
+{url ? (
+  <img src={url} alt="" width="48" height="48" referrerpolicy="no-referrer" loading="lazy" class="size-12 shrink-0 rounded-full bg-surface-muted object-cover" />
+) : (
+  <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft font-display text-lg font-bold text-accent">{initials}</span>
+)}

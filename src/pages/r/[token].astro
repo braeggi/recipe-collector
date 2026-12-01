@@ -1,0 +1,23 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import RecipeView from '@/components/recipe/RecipeView.astro';
+import { layoutUser } from '@/lib/auth/layout-user';
+import { buildRecipeJsonLd, serializeJsonLd } from '@/lib/recipe/json-ld';
+import { isUuid, jsonLdSource } from '@/lib/recipe/row';
+
+const { token } = Astro.params;
+if (!isUuid(token)) return Astro.rewrite('/404');
+
+const { data } = await Astro.locals.supabase.rpc('get_recipe_by_bring_token', { token });
+const recipe = data?.[0];
+if (!recipe) return Astro.rewrite('/404');
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const user = Astro.locals.user;
+---
+<AppLayout title={recipe.title} user={layoutUser(user)} flush>
+  <meta slot="head" name="robots" content="noindex" />
+  <script slot="head" type="application/ld+json" set:html={serializeJsonLd(buildRecipeJsonLd(jsonLdSource(recipe)))} />
+  <RecipeView recipe={recipe} ownerName={null} isOwner={false} bringAction={`/r/${token}/bring`} withTabBar={user !== null} />
+</AppLayout>

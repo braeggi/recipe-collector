@@ -1,0 +1,25 @@
+---
+import { actions } from 'astro:actions';
+import AppLayout from '@/layouts/AppLayout.astro';
+import RecipeView from '@/components/recipe/RecipeView.astro';
+import { layoutUser } from '@/lib/auth/layout-user';
+import { buildRecipeJsonLd, serializeJsonLd } from '@/lib/recipe/json-ld';
+import { isUuid, jsonLdSource } from '@/lib/recipe/row';
+
+const { id } = Astro.params;
+const visibilityResult = Astro.getActionResult(actions.recipe.setVisibility);
+if (visibilityResult && !visibilityResult.error) return Astro.redirect(`/recipes/${id}?notice=visibility-saved`, 303);
+
+if (!isUuid(id)) return Astro.rewrite('/404');
+
+const { data } = await Astro.locals.supabase.from('recipes').select('*, profiles(display_name)').eq('id', id).maybeSingle();
+if (!data) return Astro.rewrite('/404');
+
+const { profiles, ...recipe } = data;
+const user = Astro.locals.user;
+const isOwner = user?.id === recipe.owner_id;
+---
+<AppLayout title={recipe.title} user={layoutUser(user)} active="recipes" flush notice={Astro.url.searchParams.get('notice')} description={recipe.description ?? undefined}>
+  {recipe.visibility === 'public' && <script slot="head" type="application/ld+json" set:html={serializeJsonLd(buildRecipeJsonLd(jsonLdSource(recipe)))} />}
+  <RecipeView recipe={recipe} ownerName={profiles?.display_name ?? null} isOwner={isOwner} bringAction={`/recipes/${recipe.id}/bring`} withTabBar={user !== null} />
+</AppLayout>

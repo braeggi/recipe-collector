@@ -1,0 +1,93 @@
+---
+import { actions } from 'astro:actions';
+import AppLayout from '@/layouts/AppLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Dialog from '@/components/ui/Dialog.astro';
+import FriendRow from '@/components/friends/FriendRow.astro';
+import { layoutUser } from '@/lib/auth/layout-user';
+import { fetchFriendships } from '@/lib/friends';
+
+for (const action of [actions.friends.request, actions.friends.accept, actions.friends.remove]) {
+  const result = Astro.getActionResult(action);
+  if (result) return Astro.redirect(`/friends?notice=${result.error ? result.error.message : result.data.notice}`, 303);
+}
+
+const user = Astro.locals.user!;
+const { incoming, outgoing, friends } = await fetchFriendships(Astro.locals.supabase, user.id);
+---
+<AppLayout title="Freunde" user={layoutUser(user)} active="friends" flush notice={Astro.url.searchParams.get('notice')}>
+  <div class="flex flex-col gap-10">
+    <section class="ml-[calc(50%-50vw)] w-screen bg-surface-muted px-4 py-10 md:py-14">
+      <div class="mx-auto flex max-w-xl flex-col items-center gap-3 text-center">
+        <h1 class="text-3xl font-extrabold md:text-4xl">Freunde</h1>
+        <p class="text-text-muted">Freunde sehen deine Rezepte mit der Sichtbarkeit «Freunde».</p>
+        <form method="post" action={actions.friends.request} class="mt-3 flex w-full flex-col gap-2 sm:flex-row">
+          <label for="friend-email" class="sr-only">E-Mail-Adresse der Person</label>
+          <input
+            id="friend-email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="off"
+            required
+            placeholder="E-Mail-Adresse der Person"
+            class="min-h-13 w-full flex-1 rounded-control border border-border-strong bg-surface-raised px-5 text-base text-text placeholder:text-text-muted"
+          />
+          <Button type="submit" class="min-h-13 px-6">Einladen</Button>
+        </form>
+      </div>
+    </section>
+
+    <div class="mx-auto flex w-full max-w-2xl flex-col gap-10">
+      {incoming.length > 0 && (
+        <section aria-labelledby="incoming-title" class="flex flex-col">
+          <h2 id="incoming-title" class="text-xl font-bold">Offene Anfragen <span class="font-normal text-text-muted">({incoming.length})</span></h2>
+          <ul class="divide-y divide-border">
+            {incoming.map((entry) => (
+              <FriendRow entry={entry} hint="möchte mit dir Rezepte teilen">
+                <form method="post" action={actions.friends.accept}><input type="hidden" name="id" value={entry.friendshipId} /><Button type="submit">Annehmen</Button></form>
+                <form method="post" action={actions.friends.remove}><input type="hidden" name="id" value={entry.friendshipId} /><Button type="submit" variant="secondary">Ablehnen</Button></form>
+              </FriendRow>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="friends-title" class="flex flex-col">
+        <h2 id="friends-title" class="text-xl font-bold">Deine Freunde <span class="font-normal text-text-muted">({friends.length})</span></h2>
+        {friends.length === 0 ? (
+          <p class="py-6 text-text-muted">Noch keine Freunde. Lade jemanden mit der E-Mail-Adresse ein.</p>
+        ) : (
+          <ul class="divide-y divide-border">
+            {friends.map((entry) => (
+              <FriendRow entry={entry}>
+                <Button variant="ghost-danger" commandfor={`remove-${entry.friendshipId}`} command="show-modal">Entfernen</Button>
+                <Dialog id={`remove-${entry.friendshipId}`} title="Freundschaft beenden?">
+                  <p class="mb-5 text-text-muted">{entry.displayName} sieht deine Rezepte mit «Freunde» danach nicht mehr.</p>
+                  <form method="post" action={actions.friends.remove} class="flex flex-wrap gap-2">
+                    <input type="hidden" name="id" value={entry.friendshipId} />
+                    <Button type="submit" variant="danger">Entfernen</Button>
+                    <Button variant="secondary" commandfor={`remove-${entry.friendshipId}`} command="close">Abbrechen</Button>
+                  </form>
+                </Dialog>
+              </FriendRow>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {outgoing.length > 0 && (
+        <section aria-labelledby="outgoing-title" class="flex flex-col">
+          <h2 id="outgoing-title" class="text-xl font-bold">Gesendet <span class="font-normal text-text-muted">({outgoing.length})</span></h2>
+          <ul class="divide-y divide-border">
+            {outgoing.map((entry) => (
+              <FriendRow entry={entry} hint="Anfrage ausstehend">
+                <form method="post" action={actions.friends.remove}><input type="hidden" name="id" value={entry.friendshipId} /><Button type="submit" variant="secondary">Zurückziehen</Button></form>
+              </FriendRow>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
+</AppLayout>

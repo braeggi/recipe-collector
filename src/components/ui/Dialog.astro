@@ -1,0 +1,30 @@
+---
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+<dialog
+  id={id}
+  aria-labelledby={`${id}-title`}
+  closedby="any"
+  class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card border border-border bg-surface-raised p-6 text-text backdrop:bg-black/50"
+>
+  <h2 id={`${id}-title`} class="mb-2 text-xl font-bold">{title}</h2>
+  <slot />
+</dialog>
+
+<script>
+  if (!('command' in HTMLButtonElement.prototype)) {
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element).closest<HTMLButtonElement>('button[commandfor]');
+      if (!trigger) return;
+      const dialog = document.getElementById(trigger.getAttribute('commandfor') ?? '');
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      if (trigger.getAttribute('command') === 'show-modal') dialog.showModal();
+      if (trigger.getAttribute('command') === 'close') dialog.close();
+    });
+  }
+</script>

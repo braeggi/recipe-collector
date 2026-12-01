@@ -1,0 +1,58 @@
+---
+import '@/styles/global.css';
+import TopBar from '@/components/nav/TopBar.astro';
+import TabBar from '@/components/nav/TabBar.astro';
+import Notice from '@/components/ui/Notice.astro';
+import type { NavKey } from '@/components/nav/navItems';
+import { noticeFor } from '@/lib/notices';
+
+export type LayoutUser = { displayName: string; avatarUrl: string | null };
+
+interface Props {
+  title: string;
+  user: LayoutUser | null;
+  active?: NavKey;
+  notice?: string | null;
+  description?: string;
+  bare?: boolean;
+  flush?: boolean;
+}
+
+const { title, user, active, notice, description, bare = false, flush = false } = Astro.props;
+const resolvedNotice = noticeFor(notice);
+const pageTitle = title === 'RecipeToBring' ? title : `${title} · RecipeToBring`;
+---
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#fbf6f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13140c" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="RecipeToBring" />
+    <slot name="head" />
+  </head>
+  <body class="overflow-x-clip antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface-raised focus:px-4 focus:py-2">Zum Inhalt</a>
+    {bare ? (
+      <main id="main"><slot /></main>
+    ) : (
+      <>
+        <TopBar signedIn={user !== null} active={active} />
+        <main id="main" class:list={['mx-auto max-w-5xl px-4 pb-28 md:pb-16', !flush && 'pt-6', user && 'pb-32']}>
+          {resolvedNotice && <div class:list={['mb-6', flush && 'mt-6']}><Notice tone={resolvedNotice.tone} text={resolvedNotice.text} /></div>}
+          <slot />
+        </main>
+      </>
+    )}
+    {user && <TabBar active={active} />}
+  </body>
+</html>

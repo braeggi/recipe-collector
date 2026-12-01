@@ -1,0 +1,37 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'ghost-danger' | 'danger' | 'highlight';
+  href?: string;
+  type?: 'button' | 'submit';
+  name?: string;
+  value?: string;
+  disabled?: boolean;
+  full?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { variant = 'primary', href, type = 'button', name, value, disabled, full, class: className, ...rest } = Astro.props;
+
+const variants = {
+  primary: 'bg-accent text-accent-contrast hover:bg-accent-hover',
+  highlight: 'bg-highlight text-highlight-contrast hover:bg-highlight-hover',
+  secondary: 'bg-surface-raised text-text border border-border hover:bg-surface-muted',
+  ghost: 'text-text hover:bg-surface-muted',
+  'ghost-danger': 'text-danger hover:bg-danger-soft',
+  danger: 'bg-danger text-surface-raised hover:opacity-90',
+};
+
+const classes = [
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 font-semibold transition-colors',
+  'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  variants[variant],
+  full && 'w-full',
+  className,
+];
+---
+{href ? (
+  <a href={href} class:list={classes} aria-disabled={disabled ? 'true' : undefined} {...rest}><slot /></a>
+) : (
+  <button type={type} name={name} value={value} disabled={disabled} class:list={classes} {...rest}><slot /></button>
+)}

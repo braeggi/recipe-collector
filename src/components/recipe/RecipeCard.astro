@@ -1,0 +1,28 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import RecipeImage from './RecipeImage.astro';
+import { formatMinutes } from '@/lib/recipe/format';
+import { visibilityLabels } from '@/lib/recipe/labels';
+import type { RecipeCardData } from '@/lib/recipe/library';
+import { safeHttpUrl } from '@/lib/url';
+
+interface Props {
+  recipe: RecipeCardData;
+}
+
+const { recipe } = Astro.props;
+const time = formatMinutes(recipe.total_time);
+const byline = recipe.is_own ? visibilityLabels[recipe.visibility] : recipe.owner_name ? `von ${recipe.owner_name}` : null;
+---
+<li>
+  <a href={`/recipes/${recipe.id}`} class="group flex flex-col gap-2.5 no-underline">
+    <div class="overflow-hidden rounded-card">
+      <RecipeImage src={safeHttpUrl(recipe.image_url)} alt="" width={480} height={480} class="aspect-square transition-transform duration-300 group-hover:scale-[1.03]" />
+    </div>
+    <div class="flex flex-col gap-1">
+      {time && <p class="inline-flex items-center gap-1 text-xs font-medium text-text-muted"><Icon name="clock" size={13} />{time}</p>}
+      <h2 class="line-clamp-2 font-bold leading-snug group-hover:text-accent md:text-lg">{recipe.title}</h2>
+      {byline && <p class="text-xs text-text-muted">{byline}</p>}
+    </div>
+  </a>
+</li>

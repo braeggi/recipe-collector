@@ -1,0 +1,125 @@
+---
+import { actions } from 'astro:actions';
+import Button from '@/components/ui/Button.astro';
+import Dialog from '@/components/ui/Dialog.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ServingsAndBring from '@/components/islands/ServingsAndBring.tsx';
+import RecipeImage from './RecipeImage.astro';
+import { formatMinutes, formatNutrition } from '@/lib/recipe/format';
+import { difficultyLabels, visibilityLabels } from '@/lib/recipe/labels';
+import { recipeIngredients, recipeInstructions, recipeNutrition, type RecipeRow } from '@/lib/recipe/row';
+import type { Visibility } from '@/lib/recipe/types';
+import { safeHttpUrl } from '@/lib/url';
+
+interface Props {
+  recipe: RecipeRow;
+  ownerName: string | null;
+  isOwner: boolean;
+  bringAction: string;
+  withTabBar: boolean;
+}
+
+const { recipe, ownerName, isOwner, bringAction, withTabBar } = Astro.props;
+const ingredients = recipeIngredients(recipe);
+const instructions = recipeInstructions(recipe);
+const time = formatMinutes(recipe.total_time);
+const visibilityOptions = Object.entries(visibilityLabels) as [Visibility, string][];
+const sourceUrl = safeHttpUrl(recipe.source_url);
+const sourceHost = sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, '') : null;
+const imageUrl = safeHttpUrl(recipe.image_url);
+const nutrition = formatNutrition(recipeNutrition(recipe));
+const times: [string, string][] = [];
+for (const [label, value] of [['Vorbereitung', formatMinutes(recipe.prep_time)], ['Kochen', formatMinutes(recipe.cook_time)], ['Gesamt', time]] as const) {
+  if (value) times.push([label, value]);
+}
+---
+<article class="flex flex-col">
+  <header class="ml-[calc(50%-50vw)] grid w-screen md:grid-cols-2">
+    <RecipeImage src={imageUrl} alt={recipe.title} width={1200} height={900} priority class="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[30rem]" />
+    <div class="flex items-center bg-surface-muted px-4 py-8 md:px-12 md:py-14">
+      <div class="flex max-w-xl flex-col gap-5">
+        <h1 class="text-4xl font-extrabold md:text-5xl">{recipe.title}</h1>
+        <ul class="flex flex-wrap gap-x-5 gap-y-2 text-text-muted" aria-label="Details">
+          {time && <li class="inline-flex items-center gap-1.5"><Icon name="clock" size={18} />{time}</li>}
+          <li class="inline-flex items-center gap-1.5"><Icon name="servings" size={18} />{recipe.servings} {recipe.servings === 1 ? 'Portion' : 'Portionen'}</li>
+          {recipe.difficulty && <li class="inline-flex items-center gap-1.5"><Icon name="chef" size={18} />{difficultyLabels[recipe.difficulty]}</li>}
+          {!isOwner && ownerName && <li>von {ownerName}</li>}
+        </ul>
+        {nutrition.length > 0 && (
+          <p class="text-text-muted"><span class="font-semibold text-text">Nährwerte pro Person:</span> {nutrition.join(' · ')}</p>
+        )}
+        {recipe.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-2" aria-label="Tags">
+            {recipe.tags.map((tag) => (
+              <li><a href={`/recipes?tag=${encodeURIComponent(tag)}`} class="inline-flex min-h-9 items-center rounded-control border border-border-strong px-3 text-sm hover:bg-surface-raised">{tag}</a></li>
+            ))}
+          </ul>
+        )}
+        {sourceUrl && (
+          <a href={sourceUrl} rel="noopener noreferrer" target="_blank" class="inline-flex w-fit items-center gap-1.5 font-medium text-accent underline">
+            Original auf {sourceHost}<Icon name="link" size={16} />
+          </a>
+        )}
+      </div>
+    </div>
+  </header>
+
+  {recipe.description && <p class="mx-auto mt-10 max-w-2xl text-center text-lg text-text-muted">{recipe.description}</p>}
+
+  <div class="mt-10 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start md:gap-14">
+    <div class="md:sticky md:top-6">
+      <ServingsAndBring client:visible baseServings={recipe.servings} ingredients={ingredients} bringAction={bringAction} withTabBar={withTabBar} />
+    </div>
+
+    <section aria-labelledby="steps-title" class="flex flex-col gap-6">
+      <h2 id="steps-title" class="text-3xl font-extrabold">Zubereitung</h2>
+      {times.length > 0 && (
+        <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2">
+          {times.map(([label, value]) => (
+            <><dt class="font-semibold">{label}</dt><dd class="text-text-muted">{value}</dd></>
+          ))}
+        </dl>
+      )}
+      {instructions.length === 0 ? (
+        <p class="text-text-muted">Keine Schritte erfasst.{sourceUrl && <> Sieh im <a href={sourceUrl} rel="noopener noreferrer" target="_blank" class="text-accent underline">Original</a> nach.</>}</p>
+      ) : (
+        <ol class="flex flex-col gap-8 border-t border-border pt-6">
+          {instructions.map((instruction, index) => (
+            <li class="flex flex-col gap-3">
+              <span class="flex size-8 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent" aria-hidden="true">{index + 1}</span>
+              <p class="max-w-prose text-lg leading-relaxed">{instruction.text}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  </div>
+
+  {isOwner && (
+    <section aria-labelledby="owner-title" class="mt-14 flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-5">
+      <h2 id="owner-title" class="text-xl font-bold">Dein Rezept</h2>
+      <form method="post" action={actions.recipe.setVisibility} class="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="id" value={recipe.id} />
+        <div class="flex min-w-48 flex-1 flex-col gap-1.5">
+          <label for="visibility" class="font-medium">Sichtbarkeit</label>
+          <select id="visibility" name="visibility" class="min-h-12 rounded-control border border-border-strong bg-surface-raised px-3 text-base text-text">
+            {visibilityOptions.map(([value, label]) => <option value={value} selected={recipe.visibility === value}>{label}</option>)}
+          </select>
+        </div>
+        <Button type="submit" variant="secondary">Speichern</Button>
+      </form>
+      <p class="text-sm text-text-muted">Private Rezepte siehst nur du. Freunde sehen Rezepte mit «Freunde». Öffentliche Rezepte sehen alle.</p>
+      <div>
+        <Button variant="ghost-danger" commandfor="delete-dialog" command="show-modal"><Icon name="trash" size={18} />Rezept löschen</Button>
+      </div>
+      <Dialog id="delete-dialog" title="Rezept löschen?">
+        <p class="mb-5 text-text-muted">Das lässt sich nicht rückgängig machen.</p>
+        <form method="post" action={'/recipes' + actions.recipe.remove} class="flex flex-wrap gap-2">
+          <input type="hidden" name="id" value={recipe.id} />
+          <Button type="submit" variant="danger">Löschen</Button>
+          <Button variant="secondary" commandfor="delete-dialog" command="close">Abbrechen</Button>
+        </form>
+      </Dialog>
+    </section>
+  )}
+</article>

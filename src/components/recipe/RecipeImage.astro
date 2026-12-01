@@ -1,0 +1,32 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  src: string | null;
+  alt: string;
+  class?: string;
+  priority?: boolean;
+  width: number;
+  height: number;
+}
+
+const { src, alt, class: className, priority = false, width, height } = Astro.props;
+---
+{src ? (
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={priority ? 'high' : 'auto'}
+    referrerpolicy="no-referrer"
+    {...{ onerror: "this.onerror=null;this.src='/placeholder-recipe.svg'" }}
+    class:list={['w-full bg-surface-muted object-cover', className]}
+  />
+) : (
+  <div role={alt ? 'img' : undefined} aria-label={alt || undefined} class:list={['flex w-full items-center justify-center bg-accent-soft text-accent', className]}>
+    <Icon name="chef" size={40} />
+  </div>
+)}

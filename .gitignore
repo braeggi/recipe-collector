@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env*.local
+.DS_Store
+*.pem
+npm-debug.log*
+tests/tmp/
+supabase/.temp/
+supabase/.branches/
+.superpowers/
+.claude/launch.json

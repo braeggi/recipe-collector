@@ -1,0 +1,18 @@
+---
+interface Props {
+  href: string;
+  selected: boolean;
+}
+
+const { href, selected } = Astro.props;
+---
+<a
+  href={href}
+  aria-current={selected ? 'true' : undefined}
+  class:list={[
+    'inline-flex min-h-11 shrink-0 items-center rounded-control border px-3 text-sm font-medium transition-colors sm:px-4',
+    selected
+      ? 'border-accent bg-accent text-accent-contrast'
+      : 'border-border bg-surface-raised text-text hover:bg-surface-muted',
+  ]}
+><slot /></a>

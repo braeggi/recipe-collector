@@ -1,0 +1,38 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { navItems, type NavKey } from './navItems';
+
+interface Props {
+  active?: NavKey;
+}
+
+const { active } = Astro.props;
+---
+<nav
+  aria-label="Hauptnavigation"
+  class="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface-raised/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+>
+  <ul class="mx-auto grid max-w-md grid-cols-3">
+    {navItems.map((item) => (
+      <li class="flex justify-center">
+        <a
+          href={item.href}
+          aria-current={active === item.key ? 'page' : undefined}
+          class:list={[
+            'flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold no-underline',
+            active === item.key ? 'text-accent' : 'text-text-muted',
+          ]}
+        >
+          {item.key === 'new' ? (
+            <span class="flex size-10 items-center justify-center rounded-control bg-highlight text-highlight-contrast">
+              <Icon name={item.icon} size={22} />
+            </span>
+          ) : (
+            <Icon name={item.icon} size={22} />
+          )}
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --surface: #fbf6f8;
+  --surface-raised: #ffffff;
+  --surface-muted: #f5e8ee;
+  --text: #1f2111;
+  --text-muted: #5c5650;
+  --border: #ead8e0;
+  --border-strong: #998891;
+  --accent: #4f5f14;
+  --accent-hover: #3f4c0f;
+  --accent-contrast: #ffffff;
+  --accent-soft: #eef2cf;
+  --highlight: #cfd25b;
+  --highlight-hover: #c3c64a;
+  --highlight-contrast: #1f2111;
+  --blush: #e2b9cb;
+  --danger: #b3261e;
+  --danger-soft: #fbe3e1;
+  --success: #4f5f14;
+  --success-soft: #eef2cf;
+  --info-soft: #f5e8ee;
+  --info: #6b3552;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #13140c;
+    --surface-raised: #1c1e12;
+    --surface-muted: #272a1a;
+    --text: #f6eef2;
+    --text-muted: #c3b8bd;
+    --border: #33362a;
+    --border-strong: #727464;
+    --accent: #cfd25b;
+    --accent-hover: #dadd72;
+    --accent-contrast: #1f2111;
+    --accent-soft: #2e3214;
+    --highlight: #cfd25b;
+    --highlight-hover: #dadd72;
+    --highlight-contrast: #1f2111;
+    --blush: #e2b9cb;
+    --danger: #f2867e;
+    --danger-soft: #3a1c1a;
+    --success: #cfd25b;
+    --success-soft: #2e3214;
+    --info-soft: #2d2128;
+    --info: #e8c3d4;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-soft: var(--accent-soft);
+  --color-highlight: var(--highlight);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-highlight-contrast: var(--highlight-contrast);
+  --color-blush: var(--blush);
+  --color-ink: #1f2111;
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --radius-control: 0.5rem;
+  --radius-card: 1.25rem;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
