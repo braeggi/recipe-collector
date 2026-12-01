@@ -1,6 +1,6 @@
-# RecipeToBring
+# Rezepte (recipe-collector)
 
-RecipeToBring turns a recipe link (website, YouTube, TikTok) into a structured recipe and sends its ingredients to the Bring! shopping list. Recipes can stay private, be shared with friends or be public.
+Rezepte turns a recipe link (website, YouTube, TikTok) into a structured recipe and sends its ingredients to the Bring! shopping list. Recipes can stay private, be shared with friends or be public.
 
 ## Stack
 

@@ -1,7 +1,7 @@
 # Project Context
 
 ## Purpose
-RecipeToBring imports recipes from links (websites, YouTube, TikTok) with AI, keeps them in a personal library that can be shared with friends or publicly, and sends ingredients with scaled servings to the Bring! shopping list.
+Rezepte (repository: recipe-collector) imports recipes from links (websites, YouTube, TikTok) with AI, keeps them in a personal library that can be shared with friends or publicly, and sends ingredients with scaled servings to the Bring! shopping list.
 
 ## Tech Stack
 - Astro 7, server output on Vercel (`@astrojs/vercel`)

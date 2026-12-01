@@ -1,4 +1,4 @@
-# RecipeToBring – nächste Schritte
+# Rezepte – nächste Schritte
 
 Stand: 30.11.2026 · Branch `refactor/astro-rebuild` · nichts committet
 
@@ -114,7 +114,7 @@ npx supabase db push
 ## 5. Google-Login einrichten
 
 - [ ] Gehe zu https://console.cloud.google.com → **APIs & Services**.
-- [ ] Richte den **OAuth consent screen** ein: User Type «External», App-Name «RecipeToBring», deine E-Mail.
+- [ ] Richte den **OAuth consent screen** ein: User Type «External», App-Name «Rezepte», deine E-Mail.
 - [ ] Wähle **Credentials → Create credentials → OAuth client ID**:
   - Application type: **Web application**
   - Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
@@ -159,7 +159,7 @@ Falls das alte Next.js-Projekt schon auf Vercel ist, nutzt du dasselbe Projekt.
 - [ ] Sichtbarkeit ändern, Rezept löschen
 - [ ] Freund per E-Mail einladen, Anfrage annehmen, Freunde-Rezept sichtbar
 - [ ] Auf dem iPhone «Zum Home-Bildschirm» → App startet ohne Browserleiste
-- [ ] Android: Link aus dem Browser «Teilen» → RecipeToBring → Import-Feld vorausgefüllt
+- [ ] Android: Link aus dem Browser «Teilen» → Rezepte → Import-Feld vorausgefüllt
 - [ ] Lighthouse (Chrome DevTools → Lighthouse → Mobile) auf einer Rezeptseite: Performance ≥ 95, Accessibility 100
 
 Bring! und Performance lassen sich nur hier testen. Bring! braucht eine öffentliche HTTPS-Adresse.

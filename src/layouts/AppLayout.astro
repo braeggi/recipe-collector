@@ -5,6 +5,7 @@ import TabBar from '@/components/nav/TabBar.astro';
 import Notice from '@/components/ui/Notice.astro';
 import type { NavKey } from '@/components/nav/navItems';
 import { noticeFor } from '@/lib/notices';
+import { APP_NAME } from '@/lib/app';
 
 export type LayoutUser = { displayName: string; avatarUrl: string | null };
 
@@ -20,7 +21,7 @@ interface Props {
 
 const { title, user, active, notice, description, bare = false, flush = false } = Astro.props;
 const resolvedNotice = noticeFor(notice);
-const pageTitle = title === 'RecipeToBring' ? title : `${title} · RecipeToBring`;
+const pageTitle = title === APP_NAME ? title : `${title} · ${APP_NAME}`;
 ---
 <!doctype html>
 <html lang="de-CH">
@@ -37,7 +38,7 @@ const pageTitle = title === 'RecipeToBring' ? title : `${title} · RecipeToBring
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="RecipeToBring" />
+    <meta name="apple-mobile-web-app-title" content={APP_NAME} />
     <slot name="head" />
   </head>
   <body class="overflow-x-clip antialiased">

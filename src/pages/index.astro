@@ -1,5 +1,6 @@
 ---
 import AppLayout from '@/layouts/AppLayout.astro';
+import { APP_NAME } from '@/lib/app';
 
 if (Astro.locals.user) return Astro.redirect('/recipes');
 
@@ -7,7 +8,7 @@ const heroWidths = [828, 1280, 1920, 2560];
 const heroSrcset = heroWidths.map((width) => `/images/hero-${width}.webp ${width}w`).join(', ');
 const heroSizes = '(min-width: 768px) 56vw, 100vw';
 ---
-<AppLayout title="RecipeToBring" user={null} bare description="Vom Rezept-Link direkt in Bring!: Rezepte importieren, sammeln, mit Freunden teilen und die Zutaten auf die Einkaufsliste setzen.">
+<AppLayout title={APP_NAME} user={null} bare description="Vom Rezept-Link direkt in Bring!: Rezepte importieren, sammeln, mit Freunden teilen und die Zutaten auf die Einkaufsliste setzen.">
   <link slot="head" rel="preload" as="image" type="image/webp" imagesrcset={heroSrcset} imagesizes={heroSizes} fetchpriority="high" />
   <section class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-blush text-ink">
     <img
