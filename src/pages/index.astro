@@ -4,27 +4,33 @@ import { APP_NAME } from '@/lib/app';
 
 if (Astro.locals.user) return Astro.redirect('/recipes');
 
-const heroWidths = [828, 1280, 1920, 2560];
-const heroSrcset = heroWidths.map((width) => `/images/hero-${width}.webp ${width}w`).join(', ');
-const heroSizes = '(min-width: 768px) 56vw, 100vw';
+const heroMotives = ['avocado', 'erdbeere', 'gurke', 'tomate'];
+const heroWidths = [828, 1280, 1920, 2048];
+const heroSrcset = (motive: string) => heroWidths.map((width) => `/images/hero-${motive}-${width}.webp ${width}w`).join(', ');
+const heroSizes = '(min-width: 768px) 56vw, 170vw';
 ---
 <AppLayout title={APP_NAME} user={null} bare description="Vom Rezept-Link direkt in Bring!: Rezepte importieren, sammeln, mit Freunden teilen und die Zutaten auf die Einkaufsliste setzen.">
-  <link slot="head" rel="preload" as="image" type="image/webp" imagesrcset={heroSrcset} imagesizes={heroSizes} fetchpriority="high" />
-  <section class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-blush text-ink">
-    <img
-      src="/images/hero-1920.webp"
-      srcset={heroSrcset}
-      sizes={heroSizes}
-      width="1920"
-      height="1439"
-      alt=""
-      fetchpriority="high"
-      decoding="async"
-      class="absolute inset-0 -z-20 size-full object-cover object-center md:left-auto md:right-0 md:w-[56%]"
-    />
-    <div class="absolute inset-y-0 left-[44%] -z-10 hidden w-48 bg-gradient-to-r from-blush to-transparent md:block" aria-hidden="true"></div>
+  <link slot="head" rel="preload" as="image" type="image/webp" imagesrcset={heroSrcset(heroMotives[0])} imagesizes={heroSizes} fetchpriority="high" />
+  <section class="relative flex min-h-[100svh] flex-col overflow-hidden bg-blush text-ink">
+    <div class="hero-stage absolute inset-x-0 bottom-[18%] top-[30%] md:inset-y-0 md:left-auto md:right-0 md:w-[56%]" aria-hidden="true">
+      {heroMotives.map((motive, index) => (
+        <img
+          src={`/images/hero-${motive}-1920.webp`}
+          srcset={heroSrcset(motive)}
+          sizes={heroSizes}
+          width="1920"
+          height="1271"
+          alt=""
+          fetchpriority={index === 0 ? 'high' : 'low'}
+          decoding="async"
+          style={`--frame: ${index}`}
+          class="hero-frame absolute inset-0 size-full object-cover object-center"
+        />
+      ))}
+    </div>
+    <div class="absolute inset-y-0 left-[44%] hidden w-48 bg-gradient-to-r from-blush to-transparent md:block" aria-hidden="true"></div>
 
-    <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 pb-10 pt-[calc(env(safe-area-inset-top)+12vh)] md:justify-center md:px-8 md:pb-0 md:pt-0">
+    <div class="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 pb-10 pt-[calc(env(safe-area-inset-top)+12vh)] md:justify-center md:px-8 md:pb-0 md:pt-0">
       <h1 class="text-[2.5rem] font-extrabold leading-[1.04] tracking-tight min-[400px]:text-5xl md:max-w-[15ch] md:text-6xl lg:text-7xl 2xl:text-8xl">Vom Rezept-Link direkt in Bring!</h1>
       <div class="md:mt-10">
         <a href="/login" class="inline-flex min-h-13 w-full items-center justify-center rounded-control bg-ink px-8 text-lg font-semibold text-white transition-opacity hover:opacity-90 md:w-auto">Jetzt starten</a>
@@ -37,3 +43,40 @@ const heroSizes = '(min-width: 768px) 56vw, 100vw';
     </p>
   </section>
 </AppLayout>
+
+<style>
+  .hero-stage {
+    --slot: 2.5s;
+    mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 85%, transparent);
+  }
+
+  @media (min-width: 48rem) {
+    .hero-stage {
+      mask-image: none;
+    }
+  }
+
+  .hero-frame {
+    opacity: 0;
+    animation: hero-crossfade calc(var(--slot) * 4) linear infinite both;
+    animation-delay: calc((var(--frame) - 0.32) * var(--slot));
+  }
+
+  .hero-frame:first-child {
+    opacity: 1;
+  }
+
+  @keyframes hero-crossfade {
+    0% { opacity: 0; }
+    8% { opacity: 1; }
+    25% { opacity: 1; }
+    33% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-frame:not(:first-child) {
+      display: none;
+    }
+  }
+</style>

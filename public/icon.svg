@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#e2b9cb"/><g transform="translate(256 258) scale(0.92) translate(-256 -258)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#fcb9d4"/><g transform="translate(256 258) scale(0.92) translate(-256 -258)">
     <path d="M256 64C206 64 178 112 166 168C156 214 118 246 106 300C88 384 156 452 256 452C356 452 424 384 406 300C394 246 356 214 346 168C334 112 306 64 256 64Z" fill="#4f5f14"/>
     <path d="M256 64C206 64 178 112 166 168C156 214 118 246 106 300C88 384 156 452 256 452C356 452 424 384 406 300C394 246 356 214 346 168C334 112 306 64 256 64Z" fill="#cfd25b" transform="translate(256 266) scale(0.88) translate(-256 -266)"/>
     <path d="M256 64C206 64 178 112 166 168C156 214 118 246 106 300C88 384 156 452 256 452C356 452 424 384 406 300C394 246 356 214 346 168C334 112 306 64 256 64Z" fill="#e6e79a" transform="translate(256 300) scale(0.62) translate(-256 -300)"/>
