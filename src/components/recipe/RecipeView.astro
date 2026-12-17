@@ -68,7 +68,7 @@ for (const [label, value] of [['Vorbereitung', formatMinutes(recipe.prep_time)],
 
   <div class="mt-10 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start md:gap-14">
     <div class="md:sticky md:top-6">
-      <ServingsAndBring client:visible baseServings={recipe.servings} ingredients={ingredients} bringAction={bringAction} withTabBar={withTabBar} />
+      <ServingsAndBring client:visible recipeId={recipe.id} title={recipe.title} baseServings={recipe.servings} ingredients={ingredients} instructions={instructions} bringAction={bringAction} withTabBar={withTabBar} />
     </div>
 
     <section aria-labelledby="steps-title" class="flex flex-col gap-6">

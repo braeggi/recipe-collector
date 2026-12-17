@@ -1,10 +1,14 @@
 import { useState } from 'preact/hooks';
-import type { Ingredient } from '@/lib/recipe/types';
-import { formatAmount, scaleAmount } from '@/lib/recipe/scaling';
+import type { Ingredient, Instruction } from '@/lib/recipe/types';
+import CookMode from './CookMode';
+import { scaledQuantity } from '@/lib/recipe/scaling';
 
 type Props = {
+  recipeId: string;
+  title: string;
   baseServings: number;
   ingredients: Ingredient[];
+  instructions: Instruction[];
   bringAction: string;
   withTabBar: boolean;
 };
@@ -26,7 +30,7 @@ function StepButton({ label, onClick, disabled, children }: { label: string; onC
   );
 }
 
-export default function ServingsAndBring({ baseServings, ingredients, bringAction, withTabBar }: Props) {
+export default function ServingsAndBring({ recipeId, title, baseServings, ingredients, instructions, bringAction, withTabBar }: Props) {
   const [servings, setServings] = useState(baseServings);
   const change = (delta: number) => setServings((value) => Math.min(MAX, Math.max(MIN, value + delta)));
 
@@ -44,8 +48,7 @@ export default function ServingsAndBring({ baseServings, ingredients, bringActio
 
       <ul class="flex flex-col gap-3 border-t border-dashed border-border-strong pt-5">
         {ingredients.map((ingredient) => {
-          const amount = scaleAmount(ingredient.amount, baseServings, servings);
-          const quantity = amount === null ? '' : [formatAmount(amount), ingredient.unit].filter(Boolean).join(' ');
+          const quantity = scaledQuantity(ingredient, baseServings, servings);
           return (
             <li class="grid grid-cols-[5.5rem_1fr] gap-x-4">
               <span class="text-right font-bold tabular-nums">{quantity}</span>
@@ -57,6 +60,10 @@ export default function ServingsAndBring({ baseServings, ingredients, bringActio
           );
         })}
       </ul>
+
+      {instructions.length > 0 && (
+        <CookMode recipeId={recipeId} title={title} baseServings={baseServings} servings={servings} ingredients={ingredients} instructions={instructions} />
+      )}
 
       <form
         method="post"
