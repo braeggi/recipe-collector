@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Ingredient, Instruction } from '@/lib/recipe/types';
-import { clampCookStep } from '@/lib/recipe/cook';
+import { clampStepIndex } from '@/lib/recipe/cook';
 import { scaledQuantity } from '@/lib/recipe/scaling';
 
 type Props = {
@@ -12,25 +12,28 @@ type Props = {
   instructions: Instruction[];
 };
 
-type SavedProgress = { step: number; checked: number[] };
-
-const SWIPE_DISTANCE = 60;
-
 function progressKey(recipeId: string): string {
   return `cook:${recipeId}`;
 }
 
-function loadProgress(recipeId: string, instructionCount: number): SavedProgress {
+function loadCurrentStep(recipeId: string, stepCount: number): number {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(progressKey(recipeId)) ?? 'null') as SavedProgress | null;
-    if (saved) return { step: clampCookStep(saved.step, instructionCount), checked: Array.isArray(saved.checked) ? saved.checked : [] };
-  } catch {}
-  return { step: 0, checked: [] };
+    const saved = JSON.parse(sessionStorage.getItem(progressKey(recipeId)) ?? 'null') as { current?: unknown } | null;
+    return clampStepIndex(saved?.current, stepCount);
+  } catch {
+    return 0;
+  }
 }
 
-function saveProgress(recipeId: string, progress: SavedProgress): void {
+function saveCurrentStep(recipeId: string, current: number): void {
   try {
-    sessionStorage.setItem(progressKey(recipeId), JSON.stringify(progress));
+    sessionStorage.setItem(progressKey(recipeId), JSON.stringify({ current }));
+  } catch {}
+}
+
+function clearProgress(recipeId: string): void {
+  try {
+    sessionStorage.removeItem(progressKey(recipeId));
   } catch {}
 }
 
@@ -70,49 +73,24 @@ function useScreenWakeLock(active: boolean): boolean {
   return locked;
 }
 
-function IngredientChecklist({ ingredients, baseServings, servings, checked, onToggle }: {
-  ingredients: Ingredient[];
-  baseServings: number;
-  servings: number;
-  checked: number[];
-  onToggle: (index: number) => void;
-}) {
-  return (
-    <ul class="flex flex-col divide-y divide-border border-y border-border">
-      {ingredients.map((ingredient, index) => {
-        const done = checked.includes(index);
-        return (
-          <li>
-            <label class="flex min-h-14 cursor-pointer items-center gap-4 py-3 text-lg">
-              <input type="checkbox" checked={done} onChange={() => onToggle(index)} class="size-6 shrink-0 accent-accent" />
-              <span class={done ? 'text-text-muted line-through' : ''}>
-                <span class="font-bold tabular-nums">{scaledQuantity(ingredient, baseServings, servings)}</span> {ingredient.name}
-                {ingredient.note && <span class="text-text-muted">, {ingredient.note}</span>}
-              </span>
-            </label>
-          </li>
-        );
-      })}
-    </ul>
-  );
+function stepClass(index: number, current: number): string {
+  const base = 'flex w-full gap-4 rounded-card px-2 py-4 text-left text-xl leading-relaxed transition-colors md:text-2xl md:leading-relaxed';
+  if (index === current) return `${base} bg-accent-soft text-text`;
+  if (index < current) return `${base} text-text-muted hover:bg-surface-muted`;
+  return `${base} text-text hover:bg-surface-muted`;
 }
-
-const footerButton = 'inline-flex min-h-14 items-center justify-center gap-2 rounded-control px-4 text-lg font-semibold transition-colors disabled:opacity-40';
 
 export default function CookMode({ recipeId, title, baseServings, servings, ingredients, instructions }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const stepList = useRef<HTMLOListElement>(null);
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(0);
-  const [checked, setChecked] = useState<number[]>([]);
-  const [showIngredients, setShowIngredients] = useState(false);
+  const [current, setCurrent] = useState(0);
   const screenStaysOn = useScreenWakeLock(open);
-  const lastStep = instructions.length;
   const personLabel = servings === 1 ? 'Person' : 'Personen';
 
   useEffect(() => {
-    if (open) saveProgress(recipeId, { step, checked });
-  }, [open, recipeId, step, checked]);
+    if (open) saveCurrentStep(recipeId, current);
+  }, [open, recipeId, current]);
 
   useEffect(() => {
     if (!open) return;
@@ -125,49 +103,18 @@ export default function CookMode({ recipeId, title, baseServings, servings, ingr
   }, [open]);
 
   const start = () => {
-    const progress = loadProgress(recipeId, lastStep);
-    setStep(progress.step);
-    setChecked(progress.checked);
-    setShowIngredients(false);
+    const resumeAt = loadCurrentStep(recipeId, instructions.length);
+    setCurrent(resumeAt);
     setOpen(true);
     dialog.current?.showModal();
-  };
-
-  const goTo = (target: number) => {
-    setStep(clampCookStep(target, lastStep));
-    setShowIngredients(false);
+    if (resumeAt > 0) requestAnimationFrame(() => stepList.current?.children[resumeAt]?.scrollIntoView({ block: 'center' }));
   };
 
   const finish = () => {
-    setStep(0);
-    setChecked([]);
+    clearProgress(recipeId);
+    setCurrent(0);
     dialog.current?.close();
   };
-
-  const advance = () => (step === lastStep ? finish() : goTo(step + 1));
-
-  const toggleIngredient = (index: number) =>
-    setChecked((current) => (current.includes(index) ? current.filter((item) => item !== index) : [...current, index]));
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') advance();
-    if (event.key === 'ArrowLeft') goTo(step - 1);
-  };
-
-  const onTouchEnd = (event: TouchEvent) => {
-    const origin = touchStart.current;
-    const touch = event.changedTouches[0];
-    touchStart.current = null;
-    if (!origin || !touch) return;
-    const dx = touch.clientX - origin.x;
-    const dy = touch.clientY - origin.y;
-    if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy)) return;
-    if (dx < 0) advance();
-    else goTo(step - 1);
-  };
-
-  const position = step === 0 ? 'Zutaten bereitlegen' : `Schritt ${step} von ${lastStep}`;
-  const instruction = instructions[step - 1];
 
   return (
     <>
@@ -184,17 +131,11 @@ export default function CookMode({ recipeId, title, baseServings, servings, ingr
         ref={dialog}
         aria-labelledby="cook-mode-title"
         onClose={() => setOpen(false)}
-        onKeyDown={onKeyDown}
-        onTouchStart={(event) => {
-          const touch = event.touches[0];
-          touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
-        }}
-        onTouchEnd={onTouchEnd}
         class="m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-text backdrop:bg-surface"
       >
         <div class="flex h-full flex-col">
           <header class="border-b border-border px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-            <div class="mx-auto flex max-w-2xl items-center gap-3 pb-3">
+            <div class="mx-auto flex max-w-3xl items-center gap-3 pb-3">
               <button
                 type="button"
                 aria-label="Kochmodus beenden"
@@ -205,51 +146,61 @@ export default function CookMode({ recipeId, title, baseServings, servings, ingr
               </button>
               <div class="min-w-0 flex-1">
                 <h2 id="cook-mode-title" class="truncate font-bold">{title}</h2>
-                <p class="text-sm text-text-muted">{position}{screenStaysOn && ' · Bildschirm bleibt an'}</p>
+                <p class="text-sm text-text-muted">
+                  Für {servings} {personLabel}{screenStaysOn && ' · Bildschirm bleibt an'}
+                </p>
               </div>
-              {step > 0 && (
-                <button
-                  type="button"
-                  aria-pressed={showIngredients}
-                  onClick={() => setShowIngredients((value) => !value)}
-                  class="min-h-11 shrink-0 rounded-control border border-border-strong px-3 font-semibold hover:bg-surface-muted aria-pressed:bg-accent-soft aria-pressed:text-accent"
-                >
-                  Zutaten
-                </button>
-              )}
-            </div>
-            <div class="-mx-4 h-1 bg-surface-muted" aria-hidden="true">
-              <div class="h-full bg-accent transition-[width]" style={{ width: `${(step / lastStep) * 100}%` }} />
             </div>
           </header>
 
-          <div class="flex-1 overflow-y-auto px-4 py-8" aria-live="polite">
-            <div class="mx-auto flex max-w-2xl flex-col gap-6">
-              {step === 0 || showIngredients ? (
-                <>
-                  <h3 class="text-3xl font-extrabold">Zutaten für {servings} {personLabel}</h3>
-                  {step === 0 && <p class="text-lg text-text-muted">Leg alles bereit und hake ab, was du hast.</p>}
-                  <IngredientChecklist ingredients={ingredients} baseServings={baseServings} servings={servings} checked={checked} onToggle={toggleIngredient} />
-                </>
-              ) : (
-                <>
-                  <span class="flex size-12 items-center justify-center rounded-full bg-accent-soft text-xl font-bold text-accent" aria-hidden="true">{step}</span>
-                  <p class="text-2xl leading-relaxed md:text-3xl md:leading-relaxed">{instruction?.text}</p>
-                </>
-              )}
+          <div class="flex-1 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-6">
+            <div class="mx-auto flex max-w-3xl flex-col gap-8">
+              <section aria-labelledby="cook-ingredients-title" class="flex flex-col gap-4">
+                <h3 id="cook-ingredients-title" class="text-2xl font-extrabold">Zutaten</h3>
+                <ul class="gap-x-8 text-lg md:columns-2">
+                  {ingredients.map((ingredient) => (
+                    <li class="break-inside-avoid py-1">
+                      <span class="font-bold tabular-nums">{scaledQuantity(ingredient, baseServings, servings)}</span> {ingredient.name}
+                      {ingredient.note && <span class="text-text-muted">, {ingredient.note}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section aria-labelledby="cook-steps-title" class="flex flex-col gap-2 border-t border-dashed border-border-strong pt-6">
+                <h3 id="cook-steps-title" class="text-2xl font-extrabold">Zubereitung</h3>
+                <p class="text-text-muted">Tippe auf den Schritt, bei dem du gerade bist.</p>
+                <ol ref={stepList} class="-mx-2 mt-2 flex flex-col gap-1">
+                  {instructions.map((instruction, index) => (
+                    <li>
+                      <button
+                        type="button"
+                        aria-current={index === current ? 'step' : undefined}
+                        onClick={() => setCurrent(index)}
+                        class={stepClass(index, current)}
+                      >
+                        <span
+                          class={`flex size-10 shrink-0 items-center justify-center rounded-full text-lg font-bold ${index === current ? 'bg-accent text-accent-contrast' : 'bg-surface-muted'}`}
+                          aria-hidden="true"
+                        >
+                          {index + 1}
+                        </span>
+                        <span class="pt-0.5">{instruction.text}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <button
+                type="button"
+                onClick={finish}
+                class="inline-flex min-h-14 items-center justify-center rounded-control bg-accent px-4 text-lg font-semibold text-accent-contrast transition-colors hover:bg-accent-hover"
+              >
+                Fertig gekocht
+              </button>
             </div>
           </div>
-
-          <footer class="border-t border-border px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3">
-            <div class="mx-auto grid max-w-2xl grid-cols-2 gap-3">
-              <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} class={`${footerButton} border border-border-strong bg-surface-raised text-text hover:bg-surface-muted`}>
-                Zurück
-              </button>
-              <button type="button" onClick={advance} class={`${footerButton} bg-accent text-accent-contrast hover:bg-accent-hover`}>
-                {step === lastStep ? 'Fertig' : 'Weiter'}
-              </button>
-            </div>
-          </footer>
         </div>
       </dialog>
     </>
