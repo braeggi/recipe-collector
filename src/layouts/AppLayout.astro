@@ -1,6 +1,8 @@
 ---
 import '@/styles/global.css';
+import OfflineSupport from '@/components/nav/OfflineSupport.astro';
 import PageTransitions from '@/components/nav/PageTransitions.astro';
+import ProfileMenu from '@/components/nav/ProfileMenu.astro';
 import TopBar from '@/components/nav/TopBar.astro';
 import TabBar from '@/components/nav/TabBar.astro';
 import Notice from '@/components/ui/Notice.astro';
@@ -49,7 +51,9 @@ const pageTitle = title === APP_NAME ? title : `${title} · ${APP_NAME}`;
       <main id="main"><slot /></main>
     ) : (
       <>
+        {user && <div class="h-[env(safe-area-inset-top)] md:hidden" aria-hidden="true"></div>}
         <TopBar signedIn={user !== null} active={active} />
+        {user && <OfflineSupport />}
         <main id="main" class:list={['mx-auto max-w-5xl px-4 pb-28 md:pb-16', !flush && 'pt-6', user && 'pb-32']}>
           {resolvedNotice && <div class:list={['mb-6', flush && 'mt-6']}><Notice tone={resolvedNotice.tone} text={resolvedNotice.text} /></div>}
           <slot />
@@ -57,5 +61,6 @@ const pageTitle = title === APP_NAME ? title : `${title} · ${APP_NAME}`;
       </>
     )}
     {user && <TabBar active={active} />}
+    {user && <ProfileMenu user={user} />}
   </body>
 </html>

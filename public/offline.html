@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Offline · Rezepte</title>
+    <style>
+      :root { color-scheme: light dark; --surface: #fbf6f8; --text: #1f2111; --muted: #5c5650; --accent: #4f5f14; --contrast: #fff; }
+      @media (prefers-color-scheme: dark) { :root { --surface: #13140c; --text: #f6eef2; --muted: #c3b8bd; --accent: #cfd25b; --contrast: #1f2111; } }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--surface); color: var(--text); font: 1.0625rem/1.5 system-ui, -apple-system, sans-serif; }
+      main { max-width: 26rem; padding: 1.5rem; }
+      h1 { margin: 0 0 0.5rem; font: 800 2.25rem/1.15 ui-rounded, system-ui, sans-serif; }
+      p { margin: 0 0 1.5rem; color: var(--muted); }
+      a { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 0.5rem; background: var(--accent); color: var(--contrast); font-weight: 600; text-decoration: none; }
+      a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Du bist offline</h1>
+      <p>Diese Seite braucht eine Verbindung. Rezepte, die du schon geöffnet hast, kannst du trotzdem ansehen.</p>
+      <a href="/recipes">Gespeicherte Rezepte</a>
+    </main>
+  </body>
+</html>

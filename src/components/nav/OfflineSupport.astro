@@ -1,0 +1,23 @@
+<p id="offline-notice" role="status" hidden class="mx-auto mt-4 w-[calc(100%-2rem)] max-w-5xl rounded-control bg-info-soft px-4 py-3 font-medium text-info"></p>
+
+<script>
+  const notice = document.getElementById('offline-notice');
+
+  function showConnectionState() {
+    if (!notice) return;
+    notice.hidden = navigator.onLine;
+    notice.textContent = navigator.onLine ? '' : 'Du bist offline. Du siehst gespeicherte Rezepte.';
+  }
+
+  async function startOfflineMode() {
+    const alreadyControlled = navigator.serviceWorker.controller !== null;
+    await navigator.serviceWorker.register('/sw.js');
+    const registration = await navigator.serviceWorker.ready;
+    if (!alreadyControlled) registration.active?.postMessage({ type: 'save-page', url: location.href });
+  }
+
+  showConnectionState();
+  window.addEventListener('online', showConnectionState);
+  window.addEventListener('offline', showConnectionState);
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) startOfflineMode().catch(() => {});
+</script>
