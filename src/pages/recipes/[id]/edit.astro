@@ -1,0 +1,26 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import EditRecipeForm from '@/components/islands/EditRecipeForm.tsx';
+import { layoutUser } from '@/lib/auth/layout-user';
+import { isUuid, recipeIngredients, recipeInstructions } from '@/lib/recipe/row';
+
+const { id } = Astro.params;
+if (!isUuid(id)) return Astro.rewrite('/404');
+
+const user = Astro.locals.user!;
+const { data } = await Astro.locals.supabase
+  .from('recipes')
+  .select('title, description, servings, prep_time, cook_time, total_time, difficulty, ingredients, instructions, tags')
+  .eq('id', id)
+  .eq('owner_id', user.id)
+  .maybeSingle();
+if (!data) return Astro.rewrite('/404');
+
+const recipe = { ...data, ingredients: recipeIngredients(data), instructions: recipeInstructions(data) };
+---
+<AppLayout title="Rezept bearbeiten" user={layoutUser(user)} active="recipes">
+  <div class="mx-auto flex w-full max-w-3xl flex-col gap-8">
+    <h1 class="text-3xl font-extrabold md:text-5xl">Rezept bearbeiten</h1>
+    <EditRecipeForm client:load recipeId={id} recipe={recipe} />
+  </div>
+</AppLayout>

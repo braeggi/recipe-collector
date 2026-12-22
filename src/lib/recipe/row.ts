@@ -3,11 +3,11 @@ import type { Ingredient, Instruction, Nutrition } from './types';
 
 export type RecipeRow = Omit<Tables<'recipes'>, 'can_read_recipe'>;
 
-export function recipeIngredients(recipe: RecipeRow): Ingredient[] {
+export function recipeIngredients(recipe: Pick<RecipeRow, 'ingredients'>): Ingredient[] {
   return Array.isArray(recipe.ingredients) ? (recipe.ingredients as unknown as Ingredient[]) : [];
 }
 
-export function recipeInstructions(recipe: RecipeRow): Instruction[] {
+export function recipeInstructions(recipe: Pick<RecipeRow, 'instructions'>): Instruction[] {
   return Array.isArray(recipe.instructions) ? (recipe.instructions as unknown as Instruction[]) : [];
 }
 

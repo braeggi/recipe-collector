@@ -60,6 +60,7 @@ for (const [label, value] of [['Vorbereitung', formatMinutes(recipe.prep_time)],
             Original auf {sourceHost}<Icon name="link" size={16} />
           </a>
         )}
+        {isOwner && <Button href={`/recipes/${recipe.id}/edit`} variant="secondary" class="w-fit"><Icon name="pencil" size={18} />Bearbeiten</Button>}
       </div>
     </div>
   </header>
