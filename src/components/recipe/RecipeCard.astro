@@ -1,6 +1,5 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
-import RecipeImage from './RecipeImage.astro';
 import { formatMinutes } from '@/lib/recipe/format';
 import { visibilityLabels } from '@/lib/recipe/labels';
 import type { RecipeCardData } from '@/lib/recipe/library';
@@ -8,21 +7,45 @@ import { safeHttpUrl } from '@/lib/url';
 
 interface Props {
   recipe: RecipeCardData;
+  priority?: boolean;
 }
 
-const { recipe } = Astro.props;
+const TILE_COLORS = ['bg-highlight text-highlight-contrast', 'bg-blush text-ink', 'bg-accent-soft text-accent', 'bg-accent text-accent-contrast'];
+
+const { recipe, priority = false } = Astro.props;
 const time = formatMinutes(recipe.total_time);
-const byline = recipe.is_own ? visibilityLabels[recipe.visibility] : recipe.owner_name ? `von ${recipe.owner_name}` : null;
+const imageUrl = safeHttpUrl(recipe.image_url);
+const tileColor = TILE_COLORS[Number.parseInt(recipe.id.slice(0, 8), 16) % TILE_COLORS.length];
+const ownerLabel = recipe.owner_name ? `von ${recipe.owner_name}` : null;
+const sharedLabel = recipe.visibility === 'private' ? null : visibilityLabels[recipe.visibility];
+const byline = recipe.is_own ? sharedLabel : ownerLabel;
 ---
 <li>
-  <a href={`/recipes/${recipe.id}`} class="group flex flex-col gap-2.5 no-underline">
-    <div class="overflow-hidden rounded-card">
-      <RecipeImage src={safeHttpUrl(recipe.image_url)} alt="" width={480} height={480} class="aspect-square transition-transform duration-300 group-hover:scale-[1.03]" />
+  <a href={`/recipes/${recipe.id}`} class="group flex flex-col gap-2.5 rounded-card no-underline">
+    <div class:list={['relative aspect-[4/5] overflow-hidden rounded-card', tileColor]}>
+      <p aria-hidden="true" lang="de" class="line-clamp-5 p-3.5 font-display text-lg font-extrabold leading-tight tracking-tight hyphens-auto [hyphenate-limit-chars:12_5_5] md:p-5 md:text-2xl">{recipe.title}</p>
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt=""
+          width={480}
+          height={600}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          referrerpolicy="no-referrer"
+          {...{ onerror: 'this.remove()' }}
+          class="absolute inset-0 size-full bg-surface-muted object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+      )}
+      {time && (
+        <p class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-control bg-surface-raised px-2 py-1 text-xs font-semibold text-text">
+          <Icon name="clock" size={13} /><span class="sr-only">Dauer: </span>{time}
+        </p>
+      )}
     </div>
-    <div class="flex flex-col gap-1">
-      {time && <p class="inline-flex items-center gap-1 text-xs font-medium text-text-muted"><Icon name="clock" size={13} />{time}</p>}
+    <div class="flex flex-col gap-0.5">
       <h2 class="line-clamp-2 font-bold leading-snug group-hover:text-accent md:text-lg">{recipe.title}</h2>
-      {byline && <p class="text-xs text-text-muted">{byline}</p>}
+      {byline && <p class="text-sm text-text-muted">{byline}</p>}
     </div>
   </a>
 </li>
