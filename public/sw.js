@@ -47,12 +47,18 @@ async function openPage(event, url) {
   const network = fetch(event.request);
   event.waitUntil(network.then((response) => rememberPage(key, url, response.clone())).catch(() => {}));
 
-  const saved = key ? await caches.match(key, { cacheName: PAGES }) : undefined;
+  const saved = await findSavedPage(key, url);
   try {
     return await (saved ? Promise.race([network, rejectAfter(SLOW_NETWORK_MS)]) : network);
   } catch {
     return saved ?? (await caches.match(OFFLINE_PAGE)) ?? Response.error();
   }
+}
+
+async function findSavedPage(key, url) {
+  if (key) return caches.match(key, { cacheName: PAGES });
+  const isAppStart = url.pathname === '/';
+  if (isAppStart && (await caches.match('/recipes', { cacheName: PAGES }))) return Response.redirect('/recipes');
 }
 
 async function rememberPage(key, url, response) {
