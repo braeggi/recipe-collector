@@ -7,6 +7,7 @@ export default defineConfig({
   output: 'server',
   adapter: vercel(),
   integrations: [preact()],
+  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   vite: {
     plugins: [tailwindcss()],
   },

@@ -34,6 +34,7 @@ const rowClass = '-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 [scrol
       {selectedTagFirst.map((tag) => (
         <a
           href={libraryHref(filters, { tag: filters.tag === tag ? null : tag })}
+          data-astro-prefetch
           aria-current={filters.tag === tag ? 'true' : undefined}
           class:list={[
             'inline-flex min-h-11 shrink-0 items-center rounded-control px-2.5 text-sm font-medium transition-colors',

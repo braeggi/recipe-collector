@@ -35,7 +35,7 @@ for (const [label, value] of [['Vorbereitung', formatMinutes(recipe.prep_time)],
 ---
 <article class="flex flex-col">
   <header class="ml-[calc(50%-50vw)] grid w-screen md:grid-cols-2">
-    <RecipeImage src={imageUrl} alt={recipe.title} width={1200} height={900} priority class="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[30rem]" />
+    <RecipeImage src={imageUrl} alt={recipe.title} width={1200} height={900} priority class="[view-transition-name:recipe-image] aspect-[4/3] md:aspect-auto md:h-full md:min-h-[30rem]" />
     <div class="flex items-center bg-surface-muted px-4 py-8 md:px-12 md:py-14">
       <div class="flex max-w-xl flex-col gap-5">
         <h1 class="text-4xl font-extrabold md:text-5xl">{recipe.title}</h1>

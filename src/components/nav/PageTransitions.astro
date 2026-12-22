@@ -1,0 +1,31 @@
+<script is:inline>
+  (() => {
+    const RECIPE_PATH = /^\/recipes\/([0-9a-f-]{36})\/?$/i;
+
+    function linkRecipeImage(event, otherPageUrl) {
+      if (!event.viewTransition || !otherPageUrl) return;
+      const recipeId = RECIPE_PATH.exec(new URL(otherPageUrl).pathname)?.[1];
+      const image = recipeId && document.querySelector(`[data-recipe-image="${recipeId}"]`);
+      if (!image) return;
+      image.style.viewTransitionName = 'recipe-image';
+      const unlink = () => (image.style.viewTransitionName = '');
+      event.viewTransition.finished.then(unlink, unlink);
+    }
+
+    window.addEventListener('pageswap', (event) => linkRecipeImage(event, event.activation?.entry?.url));
+    window.addEventListener('pagereveal', (event) => linkRecipeImage(event, window.navigation?.activation?.from?.url));
+  })();
+</script>
+
+<script>
+  import { prefetch } from 'astro:prefetch';
+
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-astro-prefetch]') : null;
+      if (link) prefetch(link.href);
+    },
+    { passive: true },
+  );
+</script>

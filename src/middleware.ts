@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { isProtectedPath } from '@/lib/auth/guard';
+import { keepPrefetchedPage } from '@/lib/prefetch-cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -13,5 +14,5 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect(`/login?redirect=${encodeURIComponent(target)}`);
   }
 
-  return next();
+  return keepPrefetchedPage(context.request, await next());
 });

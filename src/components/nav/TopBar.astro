@@ -20,6 +20,7 @@ const isLoginPage = Astro.url.pathname === '/login';
             <li>
               <a
                 href={item.href}
+                data-astro-prefetch
                 aria-current={active === item.key ? 'page' : undefined}
                 class:list={[
                   'inline-flex min-h-11 items-center gap-2 rounded-control px-3 font-medium no-underline transition-colors',

@@ -119,3 +119,24 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 250ms;
+  }
+
+  ::view-transition-group(recipe-image) {
+    overflow: clip;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  ::view-transition-old(recipe-image),
+  ::view-transition-new(recipe-image) {
+    height: 100%;
+    object-fit: cover;
+  }
+}

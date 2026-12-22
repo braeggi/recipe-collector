@@ -21,8 +21,8 @@ const sharedLabel = recipe.visibility === 'private' ? null : visibilityLabels[re
 const byline = recipe.is_own ? sharedLabel : ownerLabel;
 ---
 <li>
-  <a href={`/recipes/${recipe.id}`} class="group flex flex-col gap-2.5 rounded-card no-underline">
-    <div class:list={['relative aspect-[4/5] overflow-hidden rounded-card', tileColor]}>
+  <a href={`/recipes/${recipe.id}`} data-astro-prefetch class="group flex flex-col gap-2.5 rounded-card no-underline">
+    <div data-recipe-image={recipe.id} class:list={['relative aspect-[4/5] overflow-hidden rounded-card', tileColor]}>
       <p aria-hidden="true" lang="de" class="line-clamp-5 p-3.5 font-display text-lg font-extrabold leading-tight tracking-tight hyphens-auto [hyphenate-limit-chars:12_5_5] md:p-5 md:text-2xl">{recipe.title}</p>
       {imageUrl && (
         <img
