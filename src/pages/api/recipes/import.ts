@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { extractRecipe } from '@/lib/extract';
 import { importRecipeForUser } from '@/lib/recipe/import';
 
 const json = (body: unknown, status: number) =>
@@ -15,6 +16,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
   if (typeof url !== 'string' || url.trim() === '' || url.length > 2048) return json({ code: 'INVALID_URL' }, 400);
 
-  const result = await importRecipeForUser(locals.supabase, locals.user, url);
+  const result = await importRecipeForUser(locals.supabase, locals.user, (beforeAiCall) => extractRecipe(url, beforeAiCall));
   return result.ok ? json({ id: result.id }, 201) : json({ code: result.code }, 422);
 };

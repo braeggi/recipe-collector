@@ -1,6 +1,7 @@
 ---
 import AppLayout from '@/layouts/AppLayout.astro';
 import ImportForm from '@/components/islands/ImportForm.tsx';
+import PhotoImportForm from '@/components/islands/PhotoImportForm.tsx';
 import { layoutUser } from '@/lib/auth/layout-user';
 import { extractUrlFromText } from '@/lib/extract/share';
 
@@ -12,9 +13,15 @@ const { data: remaining } = await Astro.locals.supabase.rpc('import_quota_remain
   <section class="-mb-32 ml-[calc(50%-50vw)] flex min-h-[calc(100svh-4.0625rem-env(safe-area-inset-top))] w-screen items-center bg-surface-muted px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-12 md:-mb-16 md:pb-24 md:pt-16">
     <div class="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 text-center">
       <h1 class="text-3xl font-extrabold md:text-5xl">Rezept importieren</h1>
-      <p class="max-w-md text-text-muted md:text-lg">Füge einen Link von einer Rezept-Website, von YouTube oder von TikTok ein.</p>
+      <p class="max-w-md text-text-muted md:text-lg">Füge einen Link von einer Rezept-Website, von YouTube oder von TikTok ein. Oder fotografiere ein Rezept.</p>
       <div class="mt-5 w-full">
         <ImportForm client:load initialUrl={initialUrl} remaining={remaining ?? 10} />
+        {(remaining ?? 10) > 0 && (
+          <div class="my-6 flex items-center gap-4 text-text-muted">
+            <span class="h-px flex-1 bg-border-strong" aria-hidden="true"></span>oder<span class="h-px flex-1 bg-border-strong" aria-hidden="true"></span>
+          </div>
+        )}
+        <PhotoImportForm client:load remaining={remaining ?? 10} />
       </div>
     </div>
   </section>

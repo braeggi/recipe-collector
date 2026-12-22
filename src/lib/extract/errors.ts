@@ -1,5 +1,7 @@
 export type ExtractErrorCode =
   | 'INVALID_URL'
+  | 'INVALID_PHOTO'
+  | 'UPLOAD_FAILED'
   | 'FETCH_FAILED'
   | 'INSUFFICIENT_CONTENT'
   | 'NOT_A_RECIPE'

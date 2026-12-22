@@ -11,6 +11,11 @@ const SOURCE_CONTEXT: Record<SourceType, string> = {
   tiktok: `This content is from a TikTok video caption.
 - Extract ONLY the recipe information that is clearly present in the caption
 - DO NOT invent ingredients or steps that are not mentioned`,
+  photo: `The images are photos of one recipe, for example cookbook pages or a handwritten card. They can be out of order.
+- Extract ONLY what is legible in the photos
+- DO NOT invent ingredients or steps
+- If a quantity is illegible, set amount and unit to null
+- If several recipes are visible, extract only the most prominent complete one`,
 };
 
 const RULES = `Rules:
@@ -68,12 +73,33 @@ function openai(): OpenAI {
   return client;
 }
 
-export async function extractRecipeWithAi(content: string, sourceType: SourceType): Promise<unknown> {
+function recipePrompt(sourceType: SourceType): string {
+  return `Extract the recipe from the following content.\n\n${SOURCE_CONTEXT[sourceType]}\n\n${RULES}`;
+}
+
+export function extractRecipeWithAi(content: string, sourceType: SourceType): Promise<unknown> {
+  return requestRecipe(`${recipePrompt(sourceType)}\n\nContent:\n${content}`);
+}
+
+export function extractRecipeFromPhotosWithAi(photos: string[]): Promise<unknown> {
+  return requestRecipe([
+    {
+      role: 'user',
+      content: [
+        { type: 'input_text', text: recipePrompt('photo') },
+        ...photos.map((photo) => ({ type: 'input_image' as const, image_url: photo, detail: 'high' as const })),
+      ],
+    },
+  ]);
+}
+
+async function requestRecipe(input: string | OpenAI.Responses.ResponseInput): Promise<unknown> {
   try {
     const response = await openai().responses.create({
       model: OPENAI_MODEL ?? 'gpt-5.4-mini',
       instructions: 'You are a recipe extraction expert.',
-      input: `Extract the recipe from the following content.\n\n${SOURCE_CONTEXT[sourceType]}\n\n${RULES}\n\nContent:\n${content}`,
+      input,
+      store: false,
       text: { format: { type: 'json_schema', name: 'recipe_extraction', strict: true, schema: RECIPE_SCHEMA } },
       max_output_tokens: 12_000,
     });

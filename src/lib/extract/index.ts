@@ -2,14 +2,14 @@ import type { ImportedRecipe, Nutrition } from '@/lib/recipe/types';
 import { extractRecipeWithAi } from './ai';
 import { ExtractError } from './errors';
 import { normalizeExtractedRecipe } from './normalize';
-import { detectSourceType } from './source';
+import { detectSourceType, type LinkSourceType } from './source';
 import { readTikTok } from './tiktok';
 import { readWebsite } from './website';
 import { readYouTube } from './youtube';
 
 type SourceContent = { content: string; title: string; image: string | null; nutrition: Nutrition | null };
 
-async function readSource(url: string, sourceType: ImportedRecipe['source_type']): Promise<SourceContent> {
+async function readSource(url: string, sourceType: LinkSourceType): Promise<SourceContent> {
   if (sourceType === 'website') return readWebsite(url);
   const video = sourceType === 'youtube' ? await readYouTube(url) : await readTikTok(url);
   const label = sourceType === 'youtube' ? 'Description' : 'Caption';
@@ -37,6 +37,7 @@ export async function extractRecipe(value: string, beforeAiCall: () => Promise<v
     title: recipe.title || source.title || 'Rezept',
     nutrition: source.nutrition,
     source_url: url,
+    source_title: null,
     source_type: sourceType,
     image_url: source.image && /^https?:\/\//.test(source.image) ? source.image : null,
   };

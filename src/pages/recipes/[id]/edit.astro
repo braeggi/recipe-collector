@@ -18,7 +18,7 @@ if (!data) return Astro.rewrite('/404');
 
 const recipe = { ...data, ingredients: recipeIngredients(data), instructions: recipeInstructions(data) };
 ---
-<AppLayout title="Rezept bearbeiten" user={layoutUser(user)} active="recipes">
+<AppLayout title="Rezept bearbeiten" user={layoutUser(user)} active="recipes" notice={Astro.url.searchParams.get('notice')}>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-8">
     <h1 class="text-3xl font-extrabold md:text-5xl">Rezept bearbeiten</h1>
     <EditRecipeForm client:load recipeId={id} recipe={recipe} />

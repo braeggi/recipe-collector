@@ -1,4 +1,4 @@
-export type SourceType = 'website' | 'youtube' | 'tiktok';
+export type SourceType = 'website' | 'youtube' | 'tiktok' | 'photo';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type Visibility = 'private' | 'friends' | 'public';
 
@@ -22,7 +22,8 @@ export type ExtractedRecipe = {
 
 export type ImportedRecipe = ExtractedRecipe & {
   nutrition: Nutrition | null;
-  source_url: string;
+  source_url: string | null;
+  source_title: string | null;
   source_type: SourceType;
   image_url: string | null;
 };

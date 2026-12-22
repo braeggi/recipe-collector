@@ -111,14 +111,14 @@ isOneToOne: false
                   ]
                 },"recipes": {
                   Row: {
-                    "cook_time": number | null,"created_at": string,"description": string | null,"difficulty": Database["public"]['Enums']["difficulty"] | null,"id": string,"image_url": string | null,"ingredients": NonNullable<Json>,"instructions": NonNullable<Json>,"nutrition": Json | null,"owner_id": string,"prep_time": number | null,"search_text": string,"servings": number,"source_type": Database["public"]['Enums']["source_type"],"source_url": string,"tags": (string)[],"title": string,"total_time": number | null,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"],"can_read_recipe": boolean | null
+                    "cook_time": number | null,"created_at": string,"description": string | null,"difficulty": Database["public"]['Enums']["difficulty"] | null,"id": string,"image_url": string | null,"ingredients": NonNullable<Json>,"instructions": NonNullable<Json>,"nutrition": Json | null,"owner_id": string,"prep_time": number | null,"search_text": string,"servings": number,"source_type": Database["public"]['Enums']["source_type"],"source_url": string | null,"source_title": string | null,"tags": (string)[],"title": string,"total_time": number | null,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"],"can_read_recipe": boolean | null
                   }
                   ComputedFields: "can_read_recipe"
                   Insert: {
-                    "cook_time"?: number | null,"created_at"?: string,"description"?: string | null,"difficulty"?: Database["public"]['Enums']["difficulty"] | null,"id"?: string,"image_url"?: string | null,"ingredients": NonNullable<Json>,"instructions": NonNullable<Json>,"nutrition"?: Json | null,"owner_id": string,"prep_time"?: number | null,"search_text"?: string,"servings"?: number,"source_type": Database["public"]['Enums']["source_type"],"source_url": string,"tags"?: (string)[],"title": string,"total_time"?: number | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "cook_time"?: number | null,"created_at"?: string,"description"?: string | null,"difficulty"?: Database["public"]['Enums']["difficulty"] | null,"id"?: string,"image_url"?: string | null,"ingredients": NonNullable<Json>,"instructions": NonNullable<Json>,"nutrition"?: Json | null,"owner_id": string,"prep_time"?: number | null,"search_text"?: string,"servings"?: number,"source_type": Database["public"]['Enums']["source_type"],"source_url"?: string | null,"source_title"?: string | null,"tags"?: (string)[],"title": string,"total_time"?: number | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "cook_time"?: number | null,"created_at"?: string,"description"?: string | null,"difficulty"?: Database["public"]['Enums']["difficulty"] | null,"id"?: string,"image_url"?: string | null,"ingredients"?: NonNullable<Json>,"instructions"?: NonNullable<Json>,"nutrition"?: Json | null,"owner_id"?: string,"prep_time"?: number | null,"search_text"?: string,"servings"?: number,"source_type"?: Database["public"]['Enums']["source_type"],"source_url"?: string,"tags"?: (string)[],"title"?: string,"total_time"?: number | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "cook_time"?: number | null,"created_at"?: string,"description"?: string | null,"difficulty"?: Database["public"]['Enums']["difficulty"] | null,"id"?: string,"image_url"?: string | null,"ingredients"?: NonNullable<Json>,"instructions"?: NonNullable<Json>,"nutrition"?: Json | null,"owner_id"?: string,"prep_time"?: number | null,"search_text"?: string,"servings"?: number,"source_type"?: Database["public"]['Enums']["source_type"],"source_url"?: string | null,"source_title"?: string | null,"tags"?: (string)[],"title"?: string,"total_time"?: number | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {
@@ -169,7 +169,8 @@ isOneToOne: false
 "search_text": string,
 "servings": number,
 "source_type": Database["public"]['Enums']["source_type"],
-"source_url": string,
+"source_url": string | null,
+"source_title": string | null,
 "tags": (string)[],
 "title": string,
 "total_time": number | null,
@@ -190,7 +191,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "difficulty": "easy"|"medium"|"hard","friendship_status": "pending"|"accepted","source_type": "website"|"youtube"|"tiktok","visibility": "private"|"friends"|"public"
+            "difficulty": "easy"|"medium"|"hard","friendship_status": "pending"|"accepted","source_type": "website"|"youtube"|"tiktok"|"photo","visibility": "private"|"friends"|"public"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -310,7 +311,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "difficulty": ["easy", "medium", "hard"],"friendship_status": ["pending", "accepted"],"source_type": ["website", "youtube", "tiktok"],"visibility": ["private", "friends", "public"]
+            "difficulty": ["easy", "medium", "hard"],"friendship_status": ["pending", "accepted"],"source_type": ["website", "youtube", "tiktok", "photo"],"visibility": ["private", "friends", "public"]
           }
         }
 } as const

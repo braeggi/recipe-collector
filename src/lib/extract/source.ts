@@ -1,10 +1,12 @@
 import type { SourceType } from '@/lib/recipe/types';
 
+export type LinkSourceType = Exclude<SourceType, 'photo'>;
+
 function hostMatches(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`);
 }
 
-export function detectSourceType(url: string): SourceType {
+export function detectSourceType(url: string): LinkSourceType {
   let host: string;
   try {
     host = new URL(url).hostname.toLowerCase();

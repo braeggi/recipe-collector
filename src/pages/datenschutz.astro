@@ -7,7 +7,7 @@ const contactEmail = 'de.braeggi@hotmail.com';
 const services = [
   { name: 'Supabase', place: 'Rechenzentrum in Frankfurt (EU)', purpose: 'Datenbank und Anmeldung. Hier liegen dein Konto, deine Rezepte und deine Freundschaften.' },
   { name: 'Vercel', place: 'USA', purpose: 'Hosting der App. Vercel verarbeitet technische Zugriffsdaten wie IP-Adresse und Browser.' },
-  { name: 'OpenAI', place: 'USA', purpose: 'Wertet beim Import den Inhalt der Rezeptseite oder die Videobeschreibung aus. Deine Kontodaten gehen nicht an OpenAI.' },
+  { name: 'OpenAI', place: 'USA', purpose: 'Wertet beim Import den Inhalt der Rezeptseite oder die Videobeschreibung aus. Importierst du ein Rezept ab Foto, gehen deine Fotos zum Auslesen an OpenAI. Deine Kontodaten gehen nicht an OpenAI.' },
   { name: 'Google', place: 'USA', purpose: 'Anmeldung, wenn du «Mit Google anmelden» wählst. Beim Import von YouTube-Videos lädt die App die Videobeschreibung über Google.' },
   { name: 'Bring!', place: 'Schweiz', purpose: 'Wenn du «Zu Bring! hinzufügen» wählst, lädt Bring! Titel, Zutaten und Bild des Rezepts über einen Link, der 24 Stunden gilt.' },
 ];
@@ -16,7 +16,7 @@ const services = [
   <article class="mx-auto flex max-w-2xl flex-col gap-10 py-4 md:py-10">
     <header class="flex flex-col gap-2">
       <h1 class="text-3xl font-extrabold md:text-4xl">Datenschutz</h1>
-      <p class="text-text-muted">Stand: 1. Dezember 2026</p>
+      <p class="text-text-muted">Stand: 22. Dezember 2026</p>
     </header>
 
     <section aria-labelledby="owner" class="flex flex-col gap-3">
@@ -29,7 +29,7 @@ const services = [
       <h2 id="data" class="text-xl font-bold">Welche Daten die App speichert</h2>
       <ul class="flex list-disc flex-col gap-2 pl-5">
         <li><strong>Konto:</strong> E-Mail-Adresse, Name und Profilbild. Bei der Anmeldung mit Google stammen Name und Bild von Google.</li>
-        <li><strong>Rezepte:</strong> alles, was du importierst, mit Link zur Quelle und der gewählten Sichtbarkeit.</li>
+        <li><strong>Rezepte:</strong> alles, was du importierst, mit Link zur Quelle oder Buchtitel und der gewählten Sichtbarkeit. Fotos für den Import speichert die App nicht.</li>
         <li><strong>Freundschaften:</strong> wen du eingeladen hast und wer deine Einladung angenommen hat.</li>
         <li><strong>Importe:</strong> der Zeitpunkt jedes Imports. Die App braucht ihn für das Tageslimit.</li>
         <li><strong>Bring!-Links:</strong> ein zufälliger Link pro Export, gültig für 24 Stunden.</li>

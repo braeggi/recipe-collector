@@ -1,18 +1,19 @@
 import type { User } from '@supabase/supabase-js';
-import { extractRecipe } from '@/lib/extract';
 import { ExtractError, type ExtractErrorCode } from '@/lib/extract/errors';
 import type { Json } from '@/lib/supabase/database.types';
 import type { AppSupabaseClient } from '@/lib/supabase/server';
+import type { ImportedRecipe } from './types';
 
+export type RecipeExtraction = (beforeAiCall: () => Promise<void>) => Promise<ImportedRecipe>;
 export type ImportResult = { ok: true; id: string } | { ok: false; code: ExtractErrorCode };
 
 function quotaError(message: string): ExtractError {
   return new ExtractError(message.includes('QUOTA_EXCEEDED') ? 'QUOTA_EXCEEDED' : 'AI_FAILED', message);
 }
 
-export async function importRecipeForUser(supabase: AppSupabaseClient, user: User, url: string): Promise<ImportResult> {
+export async function importRecipeForUser(supabase: AppSupabaseClient, user: User, extract: RecipeExtraction): Promise<ImportResult> {
   try {
-    const recipe = await extractRecipe(url, async () => {
+    const recipe = await extract(async () => {
       const { error } = await supabase.rpc('consume_import_quota');
       if (error) throw quotaError(error.message);
     });
@@ -25,6 +26,7 @@ export async function importRecipeForUser(supabase: AppSupabaseClient, user: Use
         description: recipe.description,
         image_url: recipe.image_url,
         source_url: recipe.source_url,
+        source_title: recipe.source_title,
         source_type: recipe.source_type,
         servings: recipe.servings,
         prep_time: recipe.prep_time,

@@ -3,6 +3,7 @@ export type Notice = { tone: NoticeTone; text: string };
 
 const notices: Record<string, Notice> = {
   imported: { tone: 'success', text: 'Als privat gespeichert.' },
+  'photo-imported': { tone: 'success', text: 'Als privat gespeichert. Vergleiche Mengen und Schritte mit deinem Foto.' },
   'recipe-saved': { tone: 'success', text: 'Rezept gespeichert.' },
   deleted: { tone: 'success', text: 'Rezept gelöscht.' },
   'visibility-saved': { tone: 'success', text: 'Sichtbarkeit gespeichert.' },
